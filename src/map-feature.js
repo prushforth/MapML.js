@@ -4,7 +4,10 @@ import { MapFeatureLayer } from './mapml/layers/MapFeatureLayer.js';
 import { featureRenderer } from './mapml/features/featureRenderer.js';
 import { Util } from './mapml/utils/Util.js';
 import proj4 from 'proj4';
-import { calculatePosition } from './mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from './mapml/elementSupport/layers/calculatePosition.js';
 
 export class HTMLFeatureElement extends HTMLElement {
   static get observedAttributes() {
@@ -244,6 +247,7 @@ export class HTMLFeatureElement extends HTMLElement {
         delete this._featureLayer;
       }
     }
+    repositionContent(this._parentEl);
   }
 
   reRender(layerToRenderOn) {
@@ -395,6 +399,7 @@ export class HTMLFeatureElement extends HTMLElement {
             this.addFeature(this._featureLayer);
           }
         }
+        repositionContent(this._parentEl);
       })
       .catch((error) => {
         console.log('Error waiting for parent layer to be ready:', error);

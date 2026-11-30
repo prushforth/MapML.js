@@ -3,7 +3,10 @@ import { bounds as Lbounds, point as Lpoint } from 'leaflet';
 import { Util } from './mapml/utils/Util.js';
 import { mapExtentLayer } from './mapml/layers/MapExtentLayer.js';
 import { createLayerControlExtentHTML } from './mapml/elementSupport/extents/createLayerControlForExtent.js';
-import { calculatePosition } from './mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from './mapml/elementSupport/layers/calculatePosition.js';
 
 /* global M */
 export class HTMLExtentElement extends HTMLElement {
@@ -285,6 +288,8 @@ export class HTMLExtentElement extends HTMLElement {
     this._runMutationObserver(this.children);
     // make sure same thing happens when children are added
     this._bindMutationObserver();
+    // the content after it moved up a place
+    repositionContent(this.parentLayer);
   }
   /*
    * Set up a function to watch additions of child elements of map-extent
@@ -481,6 +486,7 @@ export class HTMLExtentElement extends HTMLElement {
     this.mapEl.removeEventListener('map-projectionchange', this._changeHandler);
     delete this._extentLayer;
     if (this.parentLayer._layer) delete this.parentLayer._layer.bounds;
+    repositionContent(this.parentLayer);
   }
   _calculateBounds() {
     delete this._extentLayer.bounds;

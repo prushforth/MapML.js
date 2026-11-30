@@ -2,7 +2,10 @@ import { bounds as Lbounds, point as Lpoint } from 'leaflet';
 
 import { Util } from './mapml/utils/Util.js';
 import { mapTileLayer } from './mapml/layers/MapTileLayer.js';
-import { calculatePosition } from './mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from './mapml/elementSupport/layers/calculatePosition.js';
 
 /* global M */
 
@@ -169,6 +172,7 @@ export class HTMLTileElement extends HTMLElement {
         delete this._tileLayer;
       }
     }
+    repositionContent(this._parentEl);
   }
   isFirst() {
     return !this._parentEl._layerRegistry.has(this.position);
@@ -293,6 +297,7 @@ export class HTMLTileElement extends HTMLElement {
         this._tileLayer.addMapTile(this);
       }
     }
+    repositionContent(parentElement);
   }
   _calculateExtent() {
     const mapEl = this.getMapEl();
