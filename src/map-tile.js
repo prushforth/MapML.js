@@ -132,7 +132,7 @@ export class HTMLTileElement extends HTMLElement {
     // in the case of <map-tile> that is rendered but never connected, this won't
     // matter, but it speeds up rendering for tiles that go through here...
     const imgObj = new Image();
-    imgObj.src = this.getAttribute('src');
+    imgObj.src = this._resolvedSrc();
 
     await this._createOrGetTileLayer();
   }
@@ -206,6 +206,17 @@ export class HTMLTileElement extends HTMLElement {
   }
   getLayerEl() {
     return Util.getClosest(this, 'map-layer,layer-');
+  }
+  // The URL of the document this tile is in, which a relative src is resolved
+  // against: the <map-link> response it was copied from (_responseURL, set
+  // when it was), a <map-layer src> document, or the page.
+  getBase() {
+    if (this._responseURL) return this._responseURL;
+    const host = this.getRootNode().host;
+    return host?.src ? new URL(host.src, host.baseURI).href : this.baseURI;
+  }
+  _resolvedSrc() {
+    return this.src && new URL(this.src, this.getBase()).href;
   }
   attributeChangedCallback(name, oldValue, newValue) {
     if (this.#hasConnected /* jshint ignore:line */) {
