@@ -1140,10 +1140,13 @@ export class HTMLMapmlViewerElement extends HTMLElement {
     }
   }
 
+  // Author CSS beats the attribute, as it does an <img>'s, so the container
+  // takes the host's computed size: Leaflet measures it before mapml.css
+  // (width/height: 100%) has loaded.
   _changeWidth(width) {
     if (this._container) {
-      this._container.style.width = width + 'px';
       this.shadowRoot.styleSheets[0].cssRules[0].style.width = width + 'px';
+      this._container.style.width = (this.width || width) + 'px';
     }
     if (this._map) {
       this._map.invalidateSize(false);
@@ -1151,8 +1154,8 @@ export class HTMLMapmlViewerElement extends HTMLElement {
   }
   _changeHeight(height) {
     if (this._container) {
-      this._container.style.height = height + 'px';
       this.shadowRoot.styleSheets[0].cssRules[0].style.height = height + 'px';
+      this._container.style.height = (this.height || height) + 'px';
     }
     if (this._map) {
       this._map.invalidateSize(false);
