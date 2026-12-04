@@ -1178,10 +1178,13 @@ export class HTMLWebMapElement extends HTMLMapElement {
     }
   }
 
+  // The width and height attributes are the element's inline style; without
+  // them its size is the author's CSS (or the default object size), so the
+  // computed size the map was created with must not be pinned inline.
   _changeWidth(width) {
     if (this._container) {
       this._container.style.width = width + 'px';
-      this.style.width = width + 'px';
+      if (this.hasAttribute('width')) this.style.width = width + 'px';
     }
     if (this._map) {
       this._map.invalidateSize(false);
@@ -1190,7 +1193,7 @@ export class HTMLWebMapElement extends HTMLMapElement {
   _changeHeight(height) {
     if (this._container) {
       this._container.style.height = height + 'px';
-      this.style.height = height + 'px';
+      if (this.hasAttribute('height')) this.style.height = height + 'px';
     }
     if (this._map) {
       this._map.invalidateSize(false);
