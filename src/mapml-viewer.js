@@ -22,6 +22,7 @@ import { HTMLLinkElement } from './map-link.js';
 import { HTMLStyleElement } from './map-style.js';
 import { HTMLWebMapElement } from './web-map.js';
 import { HTMLMapAreaElement } from './map-area.js';
+import { HTMLAnchorElement as HTMLMapAElement } from './map-a.js';
 
 import { layerControl } from './mapml/control/LayerControl.js';
 import { AttributionButton } from './mapml/control/AttributionButton.js';
@@ -1638,6 +1639,7 @@ window.customElements.define('map-input', HTMLInputElement);
 window.customElements.define('map-select', HTMLSelectElement);
 window.customElements.define('map-link', HTMLLinkElement);
 window.customElements.define('map-style', HTMLStyleElement);
+window.customElements.define('map-a', HTMLMapAElement);
 
 export {
   HTMLLayerElement,
@@ -1650,5 +1652,6 @@ export {
   HTMLLinkElement,
   HTMLStyleElement,
   HTMLWebMapElement,
-  HTMLMapAreaElement
+  HTMLMapAreaElement,
+  HTMLMapAElement
 };
