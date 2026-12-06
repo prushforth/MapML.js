@@ -195,6 +195,9 @@ export class BaseLayerElement extends HTMLElement {
   }
 
   _onRemove() {
+    // A load still in flight belongs to the layer as it was: _onAdd drops it
+    // (see stale there).
+    this._contentGeneration = (this._contentGeneration ?? 0) + 1;
     if (this._observer) {
       this._observer.disconnect();
     }
@@ -267,6 +270,14 @@ export class BaseLayerElement extends HTMLElement {
   }
 
   _onAdd() {
+    // The layer can be removed and added again while its content loads, e.g.
+    // by a projection change, which re-attaches every layer. The first load
+    // must then stop, or both would graft the layer's document.
+    const generation = this._contentGeneration;
+    const STALE = 'stale layer content';
+    const stale = () => {
+      if (generation !== this._contentGeneration) throw new Error(STALE);
+    };
     new Promise((resolve, reject) => {
       this.addEventListener(
         'changestyle',
@@ -304,6 +315,7 @@ export class BaseLayerElement extends HTMLElement {
             return content;
           })
           .then((content) => {
+            stale();
             this.copyRemoteContentToShadowRoot(content.querySelector('mapml-'));
             let elements = this.shadowRoot.querySelectorAll('*');
             let elementsReady = [];
@@ -314,6 +326,7 @@ export class BaseLayerElement extends HTMLElement {
             return Promise.allSettled(elementsReady);
           })
           .then(() => {
+            stale();
             // may throw:
             this.selectAlternateOrChangeProjection();
           })
@@ -351,6 +364,7 @@ export class BaseLayerElement extends HTMLElement {
         }
         Promise.allSettled(elementsReady)
           .then(() => {
+            stale();
             // may throw:
             this.selectAlternateOrChangeProjection();
           })
@@ -396,6 +410,7 @@ export class BaseLayerElement extends HTMLElement {
           });
       }
     }).catch((e) => {
+      if (e.message === STALE) return;
       if (e.message === 'changeprojection') {
         if (e.cause.href) {
           console.log('Changing layer src to: ' + e.cause.href);
