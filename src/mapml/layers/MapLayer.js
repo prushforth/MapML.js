@@ -148,7 +148,11 @@ export var MapLayer = LayerGroup.extend({
             }
             if (mapExtentLayer.zoomBounds) {
               if (!zoomBounds) {
-                zoomBounds = mapExtentLayer.zoomBounds;
+                zoomBounds = { ...mapExtentLayer.zoomBounds };
+                zoomMax = zoomBounds.maxZoom;
+                zoomMin = zoomBounds.minZoom;
+                maxNativeZoom = zoomBounds.maxNativeZoom;
+                minNativeZoom = zoomBounds.minNativeZoom;
               } else {
                 // Extend layer zoombounds
                 zoomMax = Math.max(zoomMax, mapExtentLayer.zoomBounds.maxZoom);
@@ -182,7 +186,11 @@ export var MapLayer = LayerGroup.extend({
           }
           if (layer instanceof MapFeatureLayer && layer.zoomBounds) {
             if (!zoomBounds) {
-              zoomBounds = layer.zoomBounds;
+              zoomBounds = { ...layer.zoomBounds };
+              zoomMax = zoomBounds.maxZoom;
+              zoomMin = zoomBounds.minZoom;
+              maxNativeZoom = zoomBounds.maxNativeZoom;
+              minNativeZoom = zoomBounds.minNativeZoom;
             } else {
               // Extend layer zoombounds
               zoomMax = Math.max(zoomMax, layer.zoomBounds.maxZoom);
