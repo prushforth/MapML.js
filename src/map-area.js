@@ -1,4 +1,4 @@
-import { point, polygon, SVG } from 'leaflet';
+import { bounds, DomEvent, point, polygon, SVG } from 'leaflet';
 
 export class HTMLMapAreaElement extends HTMLAreaElement {
   static get observedAttributes() {
@@ -156,7 +156,52 @@ export class HTMLMapAreaElement extends HTMLAreaElement {
           },
           this
         );
+        // A linked area is a feature focus stop, a link named by its alt, as
+        // an <area href> of an HTML image map is a keyboard link.
+        var path = this._feature._path,
+          crs = map.options.crs,
+          pcrsBounds = bounds(
+            this._feature.getLatLngs()[0].map((ll) => crs.project(ll))
+          );
+        path.setAttribute('role', 'link');
+        path.setAttribute('aria-label', this.alt);
+        map.featureIndex.addToIndex(
+          this._feature,
+          pcrsBounds.getCenter(),
+          path,
+          pcrsBounds
+        );
+        DomEvent.on(path, 'keydown', this._handleKeydown, this);
       }
+    }
+  }
+  // The keys of a feature's stop (geometry.js _handleFocus): the arrows move
+  // through the feature index, Escape focuses the map, and Enter or Space
+  // opens the href, as a click does.
+  _handleKeydown(e) {
+    var featureIndex = this._map.featureIndex,
+      features = featureIndex.inBoundFeatures,
+      path = this._feature._path,
+      index = features.findIndex((f) => f.path === path);
+    if (['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.key)) {
+      DomEvent.stop(e);
+      if (index < 0) return;
+      var next =
+        e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+          ? (index + features.length - 1) % features.length
+          : (index + 1) % features.length;
+      path.setAttribute('tabindex', -1);
+      featureIndex.currentIndex = next;
+      features[next].path.focus();
+    } else if (e.key === 'Escape') {
+      this._map._container.focus();
+    } else if (e.key === 'Tab') {
+      setTimeout(function () {
+        features[0]?.path.setAttribute('tabindex', 0);
+      }, 0);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      DomEvent.stop(e);
+      window.open(this.href);
     }
   }
   disconnectedCallback() {
