@@ -3,7 +3,6 @@ import { bounds, point, extend } from 'leaflet';
 import { MapFeatureLayer } from './mapml/layers/MapFeatureLayer.js';
 import { featureRenderer } from './mapml/features/featureRenderer.js';
 import { Util } from './mapml/utils/Util.js';
-import proj4 from 'proj4';
 import {
   calculatePosition,
   repositionContent
@@ -650,20 +649,11 @@ export class HTMLFeatureElement extends HTMLElement {
       };
     }
 
-    // transform to gcrs if options.transform = true (default)
-    let source = null,
-      dest = null,
-      map = this.getMapEl()._map;
-    if (options.transform) {
-      source = new proj4.Proj(map.options.crs.code);
-      dest = new proj4.Proj('EPSG:4326');
-      if (
-        map.options.crs.code === 'EPSG:3857' ||
-        map.options.crs.code === 'EPSG:4326'
-      ) {
-        options.transform = false;
-      }
-    }
+    // transform to gcrs from the feature's cs if options.transform = true
+    // (default)
+    let toGcrs = options.transform
+      ? Util._toGcrsFunction(this, this.getMapEl()._map)
+      : null;
 
     let collection = this.querySelector('map-geometry').querySelector(
         'map-geometrycollection'
@@ -676,17 +666,10 @@ export class HTMLFeatureElement extends HTMLElement {
       json.geometry.type = 'GeometryCollection';
       json.geometry.geometries = [];
       for (let shape of shapes) {
-        json.geometry.geometries.push(
-          Util._geometry2geojson(shape, source, dest, options.transform)
-        );
+        json.geometry.geometries.push(Util._geometry2geojson(shape, toGcrs));
       }
     } else {
-      json.geometry = Util._geometry2geojson(
-        shapes[0],
-        source,
-        dest,
-        options.transform
-      );
+      json.geometry = Util._geometry2geojson(shapes[0], toGcrs);
     }
     return json;
   }
