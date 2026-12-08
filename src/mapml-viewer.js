@@ -331,7 +331,7 @@ export class HTMLMapmlViewerElement extends HTMLElement {
     // Make the Leaflet container element programmatically identifiable
     // (https://github.com/Leaflet/Leaflet/issues/7193).
     this._container.setAttribute('role', 'region');
-    this._container.setAttribute('aria-label', 'Interactive map');
+    this._container.setAttribute('aria-label', this.locale.dfMap);
 
     shadowRoot.appendChild(mapDefaultCSS);
     shadowRoot.appendChild(tmpl.content.cloneNode(true));
