@@ -165,11 +165,15 @@ export var createLayerControlHTML = async function () {
     legendLink.draggable = false;
     legendLink.className = 'mapml-layer-item-legend-link';
 
-    legendImage.src = this._layer._legendUrl;
-    legendImage.alt = `${this._layer._title} legend`;
+    legendImage.alt = `${this._layer._title} ${mapEl.locale.lmLegend}`;
+    // as the link's `noreferrer`: loading the image doesn't tell the
+    // author-supplied host which page it is shown on
+    legendImage.referrerPolicy = 'no-referrer';
     legendImage.loading = 'lazy';
     legendImage.decoding = 'async';
     legendImage.className = 'mapml-layer-item-legend-image';
+    // last, once the policy and lazy loading are in place
+    legendImage.src = this._layer._legendUrl;
     legendImage.addEventListener('error', () => {
       legendLink.textContent = mapEl.locale.lmOpenInNewTab;
       legendImage.remove();

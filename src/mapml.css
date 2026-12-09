@@ -817,7 +817,7 @@ label.mapml-layer-item-toggle {
   padding-block-start: .25rem;
   padding-block-end: .25rem;
   padding-inline-start: .25rem;
-  display: inline-block;
+  padding-inline-end: 1rem;
 }
 
 .mapml-layer-item-settings > * {
