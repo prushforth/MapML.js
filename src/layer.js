@@ -234,6 +234,7 @@ export class BaseLayerElement extends HTMLElement {
 
   connectedCallback() {
     if (this.hasAttribute('data-moving')) return;
+    if (Util.isFallbackMap(this.getMapEl())) return;
     /* jshint ignore:start */
     this.#hasConnected = true;
     /* jshint ignore:end */

@@ -255,6 +255,7 @@ export class HTMLExtentElement extends HTMLElement {
     )
       return;
     this.mapEl = this.getMapEl();
+    if (Util.isFallbackMap(this.mapEl)) return;
     await this.mapEl.whenProjectionDefined(this.units).catch(() => {
       throw new Error('Undefined projection:' + this.units);
     });

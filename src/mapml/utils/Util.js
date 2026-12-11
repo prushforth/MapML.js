@@ -1748,6 +1748,12 @@ export const Util = {
       newZoom--;
     return newZoom;
   },
+  // A <map is="web-map"> that never became one, as in a browser without
+  // customized built-ins (WebKit): a plain <map>, whose <img usemap> image map
+  // is the page's content. The MapML elements in it leave it alone.
+  isFallbackMap(mapEl) {
+    return mapEl instanceof HTMLMapElement && !('whenReady' in mapEl);
+  },
   getClosest(node, selector) {
     if (!node) {
       return null;
